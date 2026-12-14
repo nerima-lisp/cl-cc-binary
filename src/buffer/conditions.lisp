@@ -3,7 +3,7 @@
 ;;; Every condition cl-cc-binary signals derives from CL-CC-BINARY-ERROR, so a
 ;;; caller can catch every failure this package raises with one HANDLER-CASE
 ;;; clause. Each condition names the situation, not the mechanism, per
-;;; CODING_STANDARD.md.
+;;; CODING_STANDARD.org.
 
 (in-package :cl-cc/binary/buffer)
 
@@ -23,4 +23,3 @@
                      (value-out-of-range-value condition))))
   (:documentation "A DWARF operand (register number, encoded delta, ...) fell
 outside the range its encoding form supports."))
-

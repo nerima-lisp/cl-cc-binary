@@ -1,16 +1,10 @@
-# Examples
+#+TITLE: Examples
+* The other formats
+[[file:../getting-started.org][Getting Started]] writes twelve bytes of x86-64 machine code out as a Linux ELF executable. Here are the same twelve bytes in the three other containers. Each has its own entry point rather than a shared abstraction; see [[file:core-concepts.org::*Two shapes of API][Core Concepts]] for why.
 
-## The other formats
+The byte counts are the actual output of version 0.2.0, with =*code*= bound as in [[file:../getting-started.org::*The input][Getting Started]].
 
-[Getting Started](../getting-started.md) writes twelve bytes of x86-64 machine
-code out as a Linux ELF executable. Here are the same twelve bytes in the three
-other containers. Each has its own entry point rather than a shared
-abstraction; see [Core Concepts](core-concepts.md#two-shapes-of-api) for why.
-
-The byte counts are the actual output of version 0.2.0, with `*code*` bound as
-in [Getting Started](../getting-started.md#the-input).
-
-```lisp
+#+begin_src lisp
 ;; Mach-O executable, via the builder API
 (let ((builder (cl-cc/binary:make-mach-o-builder :arm64)))
   (cl-cc/binary:add-text-segment builder *code*)
@@ -33,7 +27,6 @@ in [Getting Started](../getting-started.md#the-input).
             :bytes *code*)))
   (length (cl-cc/binary:build-mach-o-fat-binary (list x86 arm))))
 ;; => 32780
-```
+#+end_src
 
-See [API Reference](../reference/api.md) for symbols, relocations and debug
-sections in each container.
+See [[file:../reference/api.org][API Reference]] for symbols, relocations and debug sections in each container.

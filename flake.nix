@@ -7,7 +7,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     # Sibling packages are pinned to a release tag and pulled with
-    # `flake = false` (DEPENDENCY_POLICY.md). The tag is what keeps an upstream
+    # `flake = false` (DEPENDENCY_POLICY.org). The tag is what keeps an upstream
     # push to main from breaking this repository's CI without warning;
     # `flake = false` is what keeps their input closures out of this lock,
     # since all that is wanted here is the source tree ASDF reads.
@@ -71,9 +71,15 @@
 
     # Static feature-boundary and test-registration checks.
     cl-nix-forge = {
-      url = "github:nerima-lisp/cl-nix-forge/v0.7.4";
+      url = "github:nerima-lisp/cl-nix-forge/v0.8.0";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.treefmt-nix.follows = "treefmt-nix";
+      inputs.orgsite.follows = "orgsite";
+    };
+
+    orgsite = {
+      url = "github:nerima-lisp/orgsite/v0.1.0";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     treefmt-nix = {
@@ -95,6 +101,7 @@
       cl-boundary-kit,
       cl-weave,
       cl-nix-forge,
+      orgsite,
       treefmt-nix,
       ...
     }:
@@ -130,7 +137,7 @@
       # treefmt drives `nix fmt` and the `checks.<system>.formatting` gate.
       # Scope is Nix only: nixfmt is a zero-footgun, low-diff formatter,
       # whereas a YAML formatter mangles the GitHub Actions `on:` key and
-      # Markdown reformatting would churn the whole docs tree.
+      # Org reformatting would churn the whole docs tree.
       treefmtEval = forAllSystems (
         system:
         treefmt-nix.lib.evalModule nixpkgs.legacyPackages.${system} {
@@ -144,6 +151,7 @@
         system:
         let
           pkgs = nixpkgs.legacyPackages.${system};
+          cl = cl-nix-forge.lib.${system};
           mkLispSystem =
             name: lispLibs:
             let
@@ -205,34 +213,15 @@
           };
           default = cl-cc-binary;
 
-          # Rendered documentation site (Material for MkDocs).
-          # Builds fully offline: Material bundles all of its assets, so no
-          # network access is required inside the sandbox. --strict promotes a
-          # broken link or a page missing from the nav to a build failure.
-          #
-          # The fileset roots at ./. rather than ./docs because mkdocs is
-          # invoked from the repository root with `--config-file
-          # docs/mkdocs.yml`, matching the Build/Serve commands documented at
-          # the top of that file.
-          docs = pkgs.stdenvNoCC.mkDerivation {
+          # Rendered documentation site (orgsite). The build fails on a broken
+          # link or a page missing from the nav.
+          docs = cl.mkOrgsiteDocs {
+            root = ./docs;
+            orgsite = orgsite.packages.${system}.default;
             pname = "cl-cc-binary-docs";
             inherit version;
-            src = pkgs.lib.fileset.toSource {
-              root = ./.;
-              fileset = pkgs.lib.fileset.unions [
-                ./docs/mkdocs.yml
-                ./docs/src
-              ];
-            };
-            nativeBuildInputs = [ pkgs.python3Packages.mkdocs-material ];
-            buildPhase = ''
-              runHook preBuild
-              mkdocs build --strict --config-file docs/mkdocs.yml --site-dir "$out"
-              runHook postBuild
-            '';
-            dontInstall = true;
             meta = {
-              description = "Rendered MkDocs (Material) documentation for cl-cc-binary";
+              description = "Rendered orgsite documentation for cl-cc-binary";
               homepage = "https://github.com/nerima-lisp/cl-cc-binary";
               license = pkgs.lib.licenses.mit;
             };
@@ -315,8 +304,8 @@
           feature-lint = cl.mkFeatureLintCheck {
             src = featureLintSource;
             featureDefinitions = "nix/feature-dependencies.sexp";
-            glossary = "docs/src/reference/glossary.md";
-            glossaryHeadingPrefix = "## ";
+            glossary = "docs/src/reference/glossary.org";
+            glossaryHeadingPrefix = "* ";
             exportSurface = "t/export-surface.txt";
             mode = "strict";
             legacyInternalRefs = "nix/legacy-internal-refs.sexp";

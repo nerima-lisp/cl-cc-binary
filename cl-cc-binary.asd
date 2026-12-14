@@ -26,7 +26,7 @@ cl-cc package."
   ;; escalation) for the codesign invocation in WRITE-MACH-O-FILE, replacing a
   ;; hand-rolled SB-EXT:RUN-PROGRAM + SB-EXT:WITH-TIMEOUT pair with the org's
   ;; dedicated toolkit for exactly this problem. L2, depth 2; pulls in
-  ;; cl-boundary-kit transitively, bringing this system's depth to 3 (DEPENDENCY_POLICY.md
+  ;; cl-boundary-kit transitively, bringing this system's depth to 3 (DEPENDENCY_POLICY.org
   ;; caps L3 at depth 4).
   :depends-on ("cl-log-kit" "cl-process-kit")
   :pathname "src"

@@ -1,0 +1,68 @@
+#+TITLE: cl-cc-binary
+[[https://github.com/nerima-lisp/cl-cc-binary/actions/workflows/ci.yml][https://github.com/nerima-lisp/cl-cc-binary/actions/workflows/ci.yml/badge.svg?branch=main]] [[file:LICENSE][https://img.shields.io/badge/License-MIT-blue.svg]] [[https://nerima-lisp.github.io/cl-cc-binary/][https://img.shields.io/badge/docs-orgsite-0a7a5a]]
+
+cl-cc-binary packages machine-code bytes as Mach-O (including universal binaries), ELF relocatable objects and executables, PE32+ images and DLLs, and WebAssembly module bytes, with symbol tables, relocations, GOT/PLT stubs, DWARF and =.eh_frame= sections, and patchable function entries. Executing an image also depends on the target architecture, loader, and runtime. It is the object-file layer of the [[https://github.com/nerima-lisp/cl-cc][cl-cc]] compiler, and a leaf: SBCL only, with [[https://github.com/nerima-lisp/cl-log-kit][cl-log-kit]] and [[https://github.com/nerima-lisp/cl-process-kit][cl-process-kit]] its only two direct dependencies and no ties to any other cl-cc package.
+
+Full documentation is published at [[https://nerima-lisp.github.io/cl-cc-binary/]]. The source for that site lives in [[file:docs/src/][docs/src/]]. Release notes are in the [[https://github.com/nerima-lisp/cl-cc-binary/releases][GitHub releases]].
+
+* Quick Start
+#+begin_src lisp
+(asdf:load-system "cl-cc-binary")
+
+;; x86-64: mov edi, 0 / mov eax, 60 / syscall
+(let ((code (coerce #(#xbf #x00 #x00 #x00 #x00
+                      #xb8 #x3c #x00 #x00 #x00
+                      #x0f #x05)
+                    '(simple-array (unsigned-byte 8) (*)))))
+  (cl-cc/binary:write-elf64-file
+   "/tmp/exit0"
+   (cl-cc/binary:compile-to-elf64-exec code '() :type :exec)))
+;; Historical 0.2.0 output: a 13184-byte statically linked ELF64 executable
+#+end_src
+
+* Install
+#+begin_src nix
+# flake.nix
+inputs.cl-cc-binary = {
+  url = "github:nerima-lisp/cl-cc-binary/v0.2.1";
+  flake = false;
+};
+#+end_src
+
+Pin a release tag rather than following the default branch. This example uses v0.2.1; version 0.2.2 is an unreleased candidate.
+
+* Dependencies
+#+begin_example
+cl-cc-binary -> cl-log-kit -> cl-date-kit
+cl-cc-binary -> cl-log-kit -> cl-concurrent-kit
+cl-cc-binary -> cl-log-kit -> cl-host-kit
+cl-cc-binary -> cl-process-kit -> cl-boundary-kit -> cl-log-kit
+cl-cc-binary -> cl-process-kit -> cl-log-kit
+#+end_example
+
+=cl-log-kit= is required at load time but silent unless =cl-cc/binary:*binary-logger*= is bound; since v2.0.0 it pulls in =cl-date-kit=, =cl-concurrent-kit= and =cl-host-kit= as its own runtime dependencies. =cl-process-kit= guards the =codesign= subprocess =write-mach-o-file= invokes with a timeout and SIGTERM->SIGKILL escalation, and depends on =cl-boundary-kit= and =cl-log-kit= directly. =cl-weave= is a test-only dependency and is not in the shipped system.
+
+* Documentation
+- [[file:docs/src/getting-started.org][Getting started]]
+- [[file:docs/src/guide/core-concepts.org][Core concepts]]
+- [[file:docs/src/reference/api.org][API reference]]
+- [[file:docs/src/reference/architecture.org][Architecture]]
+
+* Development
+#+begin_src sh
+nix develop          # SBCL with CL_SOURCE_REGISTRY already set
+nix run .#test       # run the test suite
+nix flake check      # tests + compile + formatting + docs, the same gate CI uses
+nix fmt              # format Nix sources (treefmt)
+#+end_src
+
+Tests live in =t/= and run under [[https://github.com/nerima-lisp/cl-weave][cl-weave]], the org's test framework.
+
+* Contributing
+See the org-wide [[https://github.com/nerima-lisp/.github/blob/main/CONTRIBUTING.md][CONTRIBUTING]] guide and the [[https://github.com/nerima-lisp/.github/blob/main/PACKAGE_STANDARD.org][package standard]].
+
+* Support
+See [[https://github.com/nerima-lisp/.github/blob/main/SUPPORT.md][SUPPORT]].
+
+* License
+MIT. See [[file:LICENSE][LICENSE]].
