@@ -36,7 +36,7 @@
       flake = false;
     };
     cl-concurrent-kit = {
-      url = "github:nerima-lisp/cl-concurrent-kit/v0.6.1";
+      url = "github:nerima-lisp/cl-concurrent-kit/v0.8.0";
       flake = false;
     };
     cl-host-kit = {
@@ -48,7 +48,7 @@
     # escalation) for the codesign invocation in WRITE-MACH-O-FILE, replacing
     # a hand-rolled SB-EXT:RUN-PROGRAM + SB-EXT:WITH-TIMEOUT pair.
     cl-process-kit = {
-      url = "github:nerima-lisp/cl-process-kit/v3.4.0";
+      url = "github:nerima-lisp/cl-process-kit/v3.4.4";
       flake = false;
     };
     cl-codec-kit = {
